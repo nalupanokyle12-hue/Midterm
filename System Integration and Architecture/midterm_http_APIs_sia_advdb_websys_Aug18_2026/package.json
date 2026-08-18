@@ -1,0 +1,13 @@
+{
+  "name": "quizforge",
+  "version": "1.0.0",
+  "description": "A trivia application using Node.js and the Open Trivia Database API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "he": "^1.2.0"
+  }
+}

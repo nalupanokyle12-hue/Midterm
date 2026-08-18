@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>QuizForge</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --background: #0f172a;
+            --card: #172033;
+            --card-hover: #1e293b;
+            --border: #2b3852;
+
+            --text: #f8fafc;
+            --muted: #94a3b8;
+
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+
+            --correct: #22c55e;
+            --wrong: #ef4444;
+        }
+
+        body {
+
+            min-height: 100vh;
+
+            font-family:
+                Inter,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background: var(--background);
+
+            color: var(--text);
+
+            display: flex;
+            justify-content: center;
+
+            padding: 40px 20px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 720px;
+        }
+
+        /* HEADER */
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--accent);
+
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        /* CARD */
+
+        .card {
+
+            background: var(--card);
+
+            border: 1px solid var(--border);
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* SETUP */
+
+        .setup-title {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .setup-description {
+            color: var(--muted);
+            font-size: 14px;
+
+            margin-bottom: 25px;
+        }
+
+        .settings {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 14px;
+
+            margin-bottom: 22px;
+        }
+
+        .field label {
+
+            display: block;
+
+            color: var(--muted);
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            margin-bottom: 7px;
+        }
+
+        select {
+
+            width: 100%;
+
+            padding: 12px;
+
+            border-radius: 9px;
+
+            border: 1px solid var(--border);
+
+            background: #111827;
+
+            color: var(--text);
+
+            outline: none;
+
+            font-size: 14px;
+        }
+
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        /* BUTTON */
+
+        .primary-button {
+
+            width: 100%;
+
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 14px;
+
+            background: var(--accent);
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .primary-button:hover {
+
+            background: var(--accent-hover);
+
+            transform: translateY(-1px);
+        }
+
+        /* QUIZ */
+
+        .quiz-top {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+        .question-count {
+
+            font-size: 13px;
+
+            color: var(--muted);
+
+            font-weight: 600;
+        }
+
+        .percentage {
+
+            font-size: 13px;
+
+            color: var(--accent);
+
+            font-weight: 700;
+        }
+
+        .progress {
+
+            height: 6px;
+
+            background: #0f172a;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+
+            height: 100%;
+
+            width: 0%;
+
+            background: var(--accent);
+
+            transition: width 0.3s;
+        }
+
+        .question {
+
+            font-size: 24px;
+
+            line-height: 1.45;
+
+            margin-bottom: 25px;
+        }
+
+        .answers {
+
+            display: grid;
+
+            gap: 11px;
+        }
+
+        .answer {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            border: 1px solid var(--border);
+
+            background: #111827;
+
+            color: var(--text);
+
+            text-align: left;
+
+            font-size: 15px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .answer:hover {
+
+            background: var(--card-hover);
+
+            border-color: var(--accent);
+        }
+
+        .answer.correct {
+
+            background: rgba(34, 197, 94, 0.15);
+
+            border-color: var(--correct);
+        }
+
+        .answer.wrong {
+
+            background: rgba(239, 68, 68, 0.15);
+
+            border-color: var(--wrong);
+        }
+
+        .answer:disabled {
+            cursor: default;
+        }
+
+        /* RESULT */
+
+        .result {
+
+            text-align: center;
+        }
+
+        .result-label {
+
+            color: var(--accent);
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            letter-spacing: 2px;
+
+            margin-bottom: 10px;
+        }
+
+        .result h2 {
+
+            font-size: 28px;
+
+            margin-bottom: 15px;
+        }
+
+        .score {
+
+            font-size: 60px;
+
+            font-weight: 800;
+
+            color: var(--accent);
+
+            margin-bottom: 10px;
+        }
+
+        .result-message {
+
+            color: var(--muted);
+
+            margin-bottom: 25px;
+
+            font-size: 15px;
+        }
+
+        /* LOADING */
+
+        .loading {
+
+            text-align: center;
+
+            padding: 25px;
+
+            color: var(--muted);
+        }
+
+        /* ERROR */
+
+        .error {
+
+            margin-top: 15px;
+
+            padding: 12px;
+
+            border-radius: 9px;
+
+            background:
+                rgba(239, 68, 68, 0.1);
+
+            border:
+                1px solid rgba(239, 68, 68, 0.3);
+
+            color: #fca5a5;
+
+            font-size: 13px;
+        }
+
+        /* FOOTER */
+
+        footer {
+
+            text-align: center;
+
+            color: var(--muted);
+
+            font-size: 12px;
+
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 25px 14px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .settings {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 34px;
+            }
+
+            .question {
+                font-size: 20px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="logo">
+            SIA • API PROJECT
+        </div>
+
+        <h1>
+            QuizForge
+        </h1>
+
+        <p>
+            Challenge yourself with questions from around the world.
+        </p>
+
+    </header>
+
+
+    <!-- START -->
+
+    <section
+        id="startScreen"
+        class="card"
+    >
+
+        <h2 class="setup-title">
+            Create Your Quiz
+        </h2>
+
+        <p class="setup-description">
+            Choose your preferences and start testing your knowledge.
+        </p>
+
+
+        <div class="settings">
+
+            <div class="field">
+
+                <label>
+                    CATEGORY
+                </label>
+
+                <select id="category">
+
+                    <option value="">
+                        Any Category
+                    </option>
+
+                    <option value="9">
+                        General Knowledge
+                    </option>
+
+                    <option value="10">
+                        Books
+                    </option>
+
+                    <option value="11">
+                        Film
+                    </option>
+
+                    <option value="12">
+                        Music
+                    </option>
+
+                    <option value="14">
+                        Television
+                    </option>
+
+                    <option value="15">
+                        Video Games
+                    </option>
+
+                    <option value="17">
+                        Science & Nature
+                    </option>
+
+                    <option value="18">
+                        Computers
+                    </option>
+
+                    <option value="19">
+                        Mathematics
+                    </option>
+
+                    <option value="21">
+                        Sports
+                    </option>
+
+                    <option value="22">
+                        Geography
+                    </option>
+
+                    <option value="23">
+                        History
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    DIFFICULTY
+                </label>
+
+                <select id="difficulty">
+
+                    <option value="">
+                        Any Difficulty
+                    </option>
+
+                    <option value="easy">
+                        Easy
+                    </option>
+
+                    <option value="medium">
+                        Medium
+                    </option>
+
+                    <option value="hard">
+                        Hard
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="field">
+
+                <label>
+                    QUESTIONS
+                </label>
+
+                <select id="amount">
+
+                    <option value="5">
+                        5 Questions
+                    </option>
+
+                    <option value="10" selected>
+                        10 Questions
+                    </option>
+
+                    <option value="15">
+                        15 Questions
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <button
+            id="startBtn"
+            class="primary-button"
+        >
+            Start Quiz
+        </button>
+
+
+        <div
+            id="errorBox"
+            class="error hidden"
+        ></div>
+
+    </section>
+
+
+    <!-- LOADING -->
+
+    <section
+        id="loadingScreen"
+        class="card hidden"
+    >
+
+        <div class="loading">
+
+            Getting your questions...
+
+        </div>
+
+    </section>
+
+
+    <!-- QUIZ -->
+
+    <section
+        id="quizScreen"
+        class="card hidden"
+    >
+
+        <div class="quiz-top">
+
+            <span
+                id="questionNumber"
+                class="question-count"
+            >
+                Question 1 of 10
+            </span>
+
+            <span
+                id="progressText"
+                class="percentage"
+            >
+                0%
+            </span>
+
+        </div>
+
+
+        <div class="progress">
+
+            <div
+                id="progressBar"
+                class="progress-bar"
+            ></div>
+
+        </div>
+
+
+        <h2
+            id="question"
+            class="question"
+        ></h2>
+
+
+        <div
+            id="answers"
+            class="answers"
+        ></div>
+
+    </section>
+
+
+    <!-- RESULT -->
+
+    <section
+        id="resultScreen"
+        class="card hidden"
+    >
+
+        <div class="result">
+
+            <div class="result-label">
+                QUIZ COMPLETE
+            </div>
+
+            <h2>
+                Your Final Score
+            </h2>
+
+            <div
+                id="score"
+                class="score"
+            >
+                0 / 10
+            </div>
+
+            <p
+                id="resultMessage"
+                class="result-message"
+            >
+                Great job!
+            </p>
+
+            <button
+                id="restartBtn"
+                class="primary-button"
+            >
+                Take Another Quiz
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        Questions provided by Open Trivia DB
+    </footer>
+
+</div>
+
+
+<script>
+
+    const startScreen =
+        document.getElementById("startScreen");
+
+    const loadingScreen =
+        document.getElementById("loadingScreen");
+
+    const quizScreen =
+        document.getElementById("quizScreen");
+
+    const resultScreen =
+        document.getElementById("resultScreen");
+
+
+    const startBtn =
+        document.getElementById("startBtn");
+
+    const restartBtn =
+        document.getElementById("restartBtn");
+
+
+    const category =
+        document.getElementById("category");
+
+    const difficulty =
+        document.getElementById("difficulty");
+
+    const amount =
+        document.getElementById("amount");
+
+
+    const questionNumber =
+        document.getElementById("questionNumber");
+
+    const progressText =
+        document.getElementById("progressText");
+
+    const progressBar =
+        document.getElementById("progressBar");
+
+
+    const questionElement =
+        document.getElementById("question");
+
+    const answersElement =
+        document.getElementById("answers");
+
+
+    const scoreElement =
+        document.getElementById("score");
+
+    const resultMessage =
+        document.getElementById("resultMessage");
+
+
+    const errorBox =
+        document.getElementById("errorBox");
+
+
+    let questions = [];
+
+    let currentQuestion = 0;
+
+    let score = 0;
+
+
+    function showScreen(screen) {
+
+        startScreen.classList.add("hidden");
+
+        loadingScreen.classList.add("hidden");
+
+        quizScreen.classList.add("hidden");
+
+        resultScreen.classList.add("hidden");
+
+        screen.classList.remove("hidden");
+
+    }
+
+
+    async function startQuiz() {
+
+        errorBox.classList.add("hidden");
+
+        showScreen(loadingScreen);
+
+
+        const params =
+            new URLSearchParams();
+
+        params.set(
+            "amount",
+            amount.value
+        );
+
+
+        if (category.value) {
+
+            params.set(
+                "category",
+                category.value
+            );
+
+        }
+
+
+        if (difficulty.value) {
+
+            params.set(
+                "difficulty",
+                difficulty.value
+            );
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/quiz?${params.toString()}`
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.success) {
+
+                throw new Error(
+                    data.message
+                );
+
+            }
+
+
+            questions =
+                data.questions;
+
+
+            currentQuestion = 0;
+
+            score = 0;
+
+
+            showScreen(quizScreen);
+
+            displayQuestion();
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            showScreen(startScreen);
+
+            errorBox.textContent =
+                "We couldn't load the questions. Please try again.";
+
+            errorBox.classList.remove(
+                "hidden"
+            );
+
+        }
+
+    }
+
+
+    function displayQuestion() {
+
+        const current =
+            questions[currentQuestion];
+
+
+        const total =
+            questions.length;
+
+
+        const percentage =
+            Math.round(
+                (currentQuestion / total) * 100
+            );
+
+
+        questionNumber.textContent =
+            `Question ${currentQuestion + 1} of ${total}`;
+
+
+        progressText.textContent =
+            `${percentage}%`;
+
+
+        progressBar.style.width =
+            `${percentage}%`;
+
+
+        questionElement.textContent =
+            current.question;
+
+
+        answersElement.innerHTML = "";
+
+
+        const answers = [
+
+            ...current.incorrect_answers,
+
+            current.correct_answer
+
+        ];
+
+
+        // Randomize answer order
+
+        answers.sort(
+            () => Math.random() - 0.5
+        );
+
+
+        answers.forEach(answer => {
+
+            const button =
+                document.createElement("button");
+
+
+            button.className =
+                "answer";
+
+
+            button.textContent =
+                answer;
+
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    checkAnswer(
+                        button,
+                        answer,
+                        current.correct_answer
+                    );
+
+                }
+            );
+
+
+            answersElement.appendChild(
+                button
+            );
+
+        });
+
+    }
+
+
+    function checkAnswer(
+        selectedButton,
+        selectedAnswer,
+        correctAnswer
+    ) {
+
+        const buttons =
+            document.querySelectorAll(
+                ".answer"
+            );
+
+
+        buttons.forEach(button => {
+
+            button.disabled = true;
+
+        });
+
+
+        if (
+            selectedAnswer ===
+            correctAnswer
+        ) {
+
+            selectedButton.classList.add(
+                "correct"
+            );
+
+            score++;
+
+
+        } else {
+
+            selectedButton.classList.add(
+                "wrong"
+            );
+
+
+            buttons.forEach(button => {
+
+                if (
+                    button.textContent ===
+                    correctAnswer
+                ) {
+
+                    button.classList.add(
+                        "correct"
+                    );
+
+                }
+
+            });
+
+        }
+
+
+        setTimeout(() => {
+
+            currentQuestion++;
+
+
+            if (
+                currentQuestion <
+                questions.length
+            ) {
+
+                displayQuestion();
+
+            } else {
+
+                showResults();
+
+            }
+
+        }, 900);
+
+    }
+
+
+    function showResults() {
+
+        showScreen(resultScreen);
+
+
+        const total =
+            questions.length;
+
+
+        const percentage =
+            Math.round(
+                (score / total) * 100
+            );
+
+
+        scoreElement.textContent =
+            `${score} / ${total}`;
+
+
+        if (percentage >= 80) {
+
+            resultMessage.textContent =
+                "Excellent work! You really know your stuff.";
+
+        }
+
+        else if (percentage >= 60) {
+
+            resultMessage.textContent =
+                "Good job! You have a solid knowledge base.";
+
+        }
+
+        else if (percentage >= 40) {
+
+            resultMessage.textContent =
+                "Not bad! Keep practicing and try again.";
+
+        }
+
+        else {
+
+            resultMessage.textContent =
+                "Keep practicing. You can do better next time!";
+
+        }
+
+    }
+
+
+    startBtn.addEventListener(
+        "click",
+        startQuiz
+    );
+
+
+    restartBtn.addEventListener(
+        "click",
+        () => {
+
+            showScreen(startScreen);
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
